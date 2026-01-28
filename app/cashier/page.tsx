@@ -1,7 +1,6 @@
 "use client"
 
 import React from "react"
-
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -16,10 +15,9 @@ import {
   Search, ArrowLeft, ShoppingBag, TrendingUp, CreditCard, 
   Banknote, Plus, Utensils, Gamepad2, Settings, ImageIcon, X
 } from "lucide-react"
-import { orderService, dailyRevenueService, menuService } from "@/lib/storage"
 import { Order, MenuItem, MenuVariant } from "@/lib/types"
 import { printerService } from "@/lib/printer"
-import { initializeMidnightCheck } from "@/lib/dailyRevenueService"
+import { useStorage } from "@/hooks/use-storage"
 import Link from "next/link"
 
 export default function CashierPage() {
@@ -49,18 +47,18 @@ export default function CashierPage() {
   const [newMenuDescription, setNewMenuDescription] = useState("")
 
   const [todayRevenue, setTodayRevenue] = useState(0)
+  const { orderService, dailyRevenueService, menuService } = useStorage()
 
   useEffect(() => {
     setIsMounted(true)
-    initializeMidnightCheck()
     setTodayRevenue(dailyRevenueService.getTodayRevenue())
     loadOrders()
     const interval = setInterval(loadOrders, 2000)
     return () => clearInterval(interval)
-  }, [])
+  }, [dailyRevenueService, orderService, menuService])
 
   const loadOrders = () => {
-    setOrders(orderService.getAll().filter(o => !o.payment))
+    setOrders(orderService.getAll().filter((o: Order) => !o.payment))
   }
 
   const confirmOrder = async (orderId: string) => {
